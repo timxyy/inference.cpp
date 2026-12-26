@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.20)
+project(inference LANGUAGES CXX)
+
+add_library(inference STATIC src/model.cpp src/cpu.cpp)
+target_include_directories(inference PUBLIC include)
+target_compile_features(inference PUBLIC cxx_std_17)
+
+add_executable(infer src/main.cpp)
+target_link_libraries(infer PRIVATE inference)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(inference_tests tests/test.cpp)
+  target_link_libraries(inference_tests PRIVATE inference)
+  add_test(NAME cpu COMMAND inference_tests "${CMAKE_CURRENT_SOURCE_DIR}/models/xor.txt")
+  add_test(NAME cli COMMAND infer "${CMAKE_CURRENT_SOURCE_DIR}/models/xor.txt" 1 0)
+  set_tests_properties(cli PROPERTIES PASS_REGULAR_EXPRESSION "^1")
+endif()

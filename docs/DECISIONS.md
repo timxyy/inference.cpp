@@ -1,0 +1,27 @@
+# Design decisions
+
+## Phase 0 · Implemented
+
+| Decision | Reason |
+| --- | --- |
+| C++17, CMake and a static library shared by the CLI and tests | Exercise the same implementation from multiple programs and keep the CPU build simple. |
+| Separate model loading from CPU execution | File parsing and validation can stay independent of later device memory management. |
+| Store FP32 weights in row-major order with shape [outputs, inputs] | Each output neuron reads one contiguous row. Bias has one entry per output. |
+| Apply ReLU to hidden layers and leave the final layer linear | Retain negative scores. The caller can choose how to interpret them. |
+| Use bounded text format `mlp1` and hand-written XOR weights | Keep every parameter inspectable and make correctness tests runnable offline. |
+
+See the [model API](../include/inference/model.hpp), [CPU loop](../src/cpu.cpp)
+and [tests](../tests/test.cpp).
+
+## Phase 1 · Planned
+
+- Separate an owning buffer from a matrix view. A view borrows storage and
+  must stay within the owner's lifetime. Explicit row stride allows padding
+  without copying. Start with CPU floats and test the layout before generalizing.
+- Keep scalar kernels as a correctness reference. Reuse activation buffers
+  to avoid per-layer allocation. Measure kernel time separately from setup.
+- Defer SIMD, threading and CUDA until the [roadmap](../ROADMAP.md) calls for
+  them. The baseline should make later speedups reproducible.
+
+Record new decisions here with the reason, trade-off and any earlier choice
+they replace. Move planned items into the implemented section once verified.

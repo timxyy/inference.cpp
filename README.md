@@ -1,0 +1,51 @@
+# inference.cpp
+
+A C++17 library and command-line runner for small, fully connected neural networks
+on the CPU. The engine loads FP32 weights from a text file, applies ReLU to the
+hidden layers and returns raw output scores. It uses only the C++ standard library.
+
+The [included XOR model](models/xor.txt) runs offline without any downloads.
+The next milestone is [tensor storage and CPU benchmarks](docs/PROGRESS.md).
+The [roadmap](ROADMAP.md) covers planned transformer and CUDA support.
+
+## Build and run on Windows
+
+Use PowerShell from the project root with CMake 3.21+ and Visual Studio 2022
+with the Desktop development with C++ workload installed.
+
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+.\build\Release\infer.exe .\models\xor.txt 1 0
+```
+
+Expect two passing tests and a prediction of `1`. Change the inputs to `1 1` for `0`.
+The model's two hidden neurons compute `max(0, a - b)` and `max(0, b - a)`.
+Their sum is the absolute difference, which gives XOR for binary inputs.
+
+## Load your own dense network
+
+Save a whitespace-separated text file under `models/local/` (ignored by Git).
+Pass its path followed by one number per input feature. The runner prints one
+space-separated line of raw outputs.
+
+1. Start with `mlp1`, the layer count, and the input width.
+2. For each layer, write the output width, then one row of weights per output,
+   then one bias per output. Each row has as many values as the layer has inputs.
+3. Use ReLU for all hidden layers and a linear output. Each layer computes
+   `W * x + b` before activation. See [xor.txt](models/xor.txt).
+
+Limits are 64 layers, 65,536 features per layer, and 16,777,216 total weights and biases.
+
+## Code map
+
+See the [design decisions](docs/DECISIONS.md) for the reasoning behind the layout.
+
+| File | Responsibility |
+| --- | --- |
+| [model.hpp](include/inference/model.hpp) | Model layout and public API |
+| [model.cpp](src/model.cpp) | File parsing and validation |
+| [cpu.cpp](src/cpu.cpp) | Scalar reference implementation |
+| [main.cpp](src/main.cpp) | Command-line arguments and output |
+| [test.cpp](tests/test.cpp) | Correctness and failure cases |

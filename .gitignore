@@ -1,0 +1,20 @@
+# CMake and local IDE output
+/build*/
+/cmake-build-*/
+/.vs/
+/.vscode/
+/out/
+/CMakeUserPresets.json
+
+# Local workspace instructions and study notes
+/AGENTS.md
+/docs/LEARNING.md
+
+# Downloaded models and checkpoints. Keep the small, offline XOR fixture.
+/models/*
+!/models/xor.txt
+*.gguf
+*.safetensors
+*.pt
+*.pth
+pytorch_model*.bin
