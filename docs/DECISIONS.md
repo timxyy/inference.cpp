@@ -13,6 +13,13 @@
 See the [model API](../include/inference/model.hpp), [CPU loop](../src/cpu.cpp)
 and [tests](../tests/test.cpp).
 
+## Phase 1.1 · Implemented
+
+The tensor owns a contiguous vector of floats. Its size comes from the vector
+so there is no second element count to keep synchronized. Check each dimension
+before multiplying and allocate once after validation. Empty shapes and zero
+dimensions are unsupported in this first implementation.
+
 ## Phase 1 · Planned
 
 - Separate an owning buffer from a matrix view. A view borrows storage and

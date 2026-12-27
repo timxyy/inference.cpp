@@ -1,21 +1,16 @@
 # Project progress
 
-**Phase 0 is complete. Phase 1 is ready to start.**
+**Phase 1.1 is complete.**
 
-## Next task · 1.1 · Own the data
+## Next task · 1.2 · Borrow a matrix
 
-Start with a 2 × 3 tensor containing six floats. Sketch its memory layout,
-then implement a small owning CPU tensor in `include/inference/tensor.hpp`
-and `src/tensor.cpp`. Register the source with the library in `CMakeLists.txt`.
+Sketch a 2 × 3 matrix with a row stride of four floats in an eight-float buffer.
+Implement a non-owning view and explain when its pointer becomes invalid.
 Keep the existing forward pass intact until the kernels have tests.
-
-**First checkpoint** — A test constructs a 2 × 3 tensor, verifies the shape
-and six contiguous elements, and checks that an overflowing element count
-is rejected before allocation. The existing CPU and CLI tests still pass.
 
 ## Phase 1 checklist
 
-- [ ] 1.1 Implement contiguous FP32 storage and checked shape sizing.
+- [x] 1.1 Implement contiguous FP32 storage and checked shape sizing.
 - [ ] 1.2 Add a non-owning matrix view with rows, columns and row stride in elements.
 - [ ] 1.3 Test indexing, invalid shapes, bounds and padded rows.
 - [ ] 1.4 Extract matrix-vector multiplication, bias addition and ReLU. Compare
@@ -28,9 +23,9 @@ is rejected before allocation. The existing CPU and CLI tests still pass.
 
 ## Last verified state
 
-The Phase 0 Release build succeeded on Windows x64 with Visual Studio 2022.
-Both CTest targets passed (`cpu` and `cli`). The tests cover all four XOR inputs,
-negative linear outputs, malformed files, shape mismatch and a CLI prediction.
-No Phase 1 code or performance measurements exist yet. No known blockers.
+Windows x64 Release build passed all three CTest tests (`cpu`, `cli`, `tensor`).
+The new tensor test covers 2 × 3 shape, six zero-initialized floats, mutable
+and const access, empty shapes, zero dimensions and element-count overflow.
+No known blockers. Benchmarks are pending.
 
 See the [build and test commands](../README.md#build-and-run-on-windows).

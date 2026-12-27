@@ -1,7 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(inference LANGUAGES CXX)
 
-add_library(inference STATIC src/model.cpp src/cpu.cpp)
+add_library(inference STATIC
+    src/model.cpp
+    src/cpu.cpp
+    src/tensor.cpp
+)
 target_include_directories(inference PUBLIC include)
 target_compile_features(inference PUBLIC cxx_std_17)
 
@@ -15,4 +19,9 @@ if(BUILD_TESTING)
   add_test(NAME cpu COMMAND inference_tests "${CMAKE_CURRENT_SOURCE_DIR}/models/xor.txt")
   add_test(NAME cli COMMAND infer "${CMAKE_CURRENT_SOURCE_DIR}/models/xor.txt" 1 0)
   set_tests_properties(cli PROPERTIES PASS_REGULAR_EXPRESSION "^1")
+
+  # Build a separate test executable and link it to the engine.
+  add_executable(tensor_tests tests/tensor_test.cpp)
+  target_link_libraries(tensor_tests PRIVATE inference)
+  add_test(NAME tensor COMMAND tensor_tests)
 endif()
