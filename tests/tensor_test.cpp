@@ -16,14 +16,11 @@ void check(bool condition, const char* message) {
 void test_construction() {
     Tensor tensor({2, 3});
 
-    check(tensor.shape() == std::vector<std::size_t>{2, 3},
-          "Incorrect tensor shape");
+    check(tensor.shape() == std::vector<std::size_t>{2, 3}, "Incorrect tensor shape");
 
-    check(tensor.size() == 6,
-          "Incorrect tensor size");
+    check(tensor.size() == 6, "Incorrect tensor size");
 
-    check(tensor.data() != nullptr,
-          "Tensor storage was not allocated");
+    check(tensor.data() != nullptr, "Tensor storage was not allocated");
 }
 
 void test_storage() {
@@ -41,8 +38,7 @@ void test_storage() {
     const Tensor& read_only = tensor;
     check(read_only.data() == values, "The data pointers differ");
     for (std::size_t i = 0; i < tensor.size(); ++i) {
-        check(read_only.data()[i] == static_cast<float>(i + 1),
-              "Stored value did not survive readback");
+        check(read_only.data()[i] == static_cast<float>(i + 1), "Stored value did not survive readback");
     }
 }
 

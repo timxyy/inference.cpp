@@ -20,7 +20,7 @@ ctest --test-dir build -C Release --output-on-failure
 .\build\Release\infer.exe .\models\xor.txt 1 0
 ```
 
-Expect four passing tests and a prediction of `1`. Change the inputs to `1 1` for `0`.
+Expect five passing tests and a prediction of `1`. Change the inputs to `1 1` for `0`.
 The model's two hidden neurons compute `max(0, a - b)` and `max(0, b - a)`.
 Their sum is the absolute difference, which gives XOR for binary inputs.
 
@@ -46,6 +46,7 @@ See the [design decisions](docs/DECISIONS.md) for the reasoning behind the layou
 | --- | --- |
 | [model.hpp](include/inference/model.hpp) | Model layout and public API |
 | [model.cpp](src/model.cpp) | File parsing and validation |
-| [cpu.cpp](src/cpu.cpp) | Scalar reference implementation |
+| [cpu.cpp](src/cpu.cpp) | Forward pass and layer validation |
+| [kernel.cpp](src/kernel.cpp) | Scalar matrix-vector multiplication, bias addition and ReLU |
 | [main.cpp](src/main.cpp) | Command-line arguments and output |
 | [test.cpp](tests/test.cpp) | Correctness and failure cases |

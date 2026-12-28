@@ -23,8 +23,7 @@ namespace inference {
 
     Model load(std::istream& stream) {
         std::string magic;
-        if (!(stream >> magic) || magic != "mlp1")
-            throw std::runtime_error("Expected mlp1 model");
+        if (!(stream >> magic) || magic != "mlp1") throw std::runtime_error("Expected mlp1 model");
 
         const auto count = read_size(stream, 64);
         auto inputs = read_size(stream, 65536);
@@ -32,8 +31,7 @@ namespace inference {
         Model model;
         for (std::size_t i = 0; i < count; ++i) {
             const auto outputs = read_size(stream, 65536);
-            if (outputs > remaining / (inputs + 1))
-                throw std::runtime_error("Model exceeds parameter limit");
+            if (outputs > remaining / (inputs + 1)) throw std::runtime_error("Model exceeds parameter limit");
             remaining -= outputs * (inputs + 1);
             Dense layer{inputs, outputs, {}, {}};
             layer.weights.resize(inputs * outputs);
@@ -44,8 +42,7 @@ namespace inference {
             inputs = outputs;
         }
         stream >> std::ws;
-        if (!stream.eof() || stream.bad())
-            throw std::runtime_error("Unexpected data after model");
+        if (!stream.eof() || stream.bad()) throw std::runtime_error("Unexpected data after model");
         return model;
     }
 }

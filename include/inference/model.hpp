@@ -15,6 +15,6 @@ namespace inference {
     Model load(std::istream& stream);
 
     namespace cpu {
-    std::vector<float> forward(const Model& model, std::vector<float> input);
+        std::vector<float> forward(const Model& model, std::vector<float> input);
     }
 }

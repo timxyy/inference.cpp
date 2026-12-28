@@ -14,8 +14,7 @@ int main(int argc, char** argv) {
     }
     try {
         std::ifstream file(argv[1]);
-        if (!file)
-            throw std::runtime_error("Cannot open model file");
+        if (!file) throw std::runtime_error("Cannot open model file");
         const auto model = inference::load(file);
         std::vector<float> input;
         for (int i = 2; i < argc; ++i) {

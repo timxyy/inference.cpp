@@ -4,11 +4,12 @@
 #include <vector>
 
 namespace inference {
-class Tensor {
+    class Tensor {
     public:
         explicit Tensor(std::vector<std::size_t> shape);
 
         std::size_t size() const noexcept;
+        std::size_t rank() const noexcept;
         const std::vector<std::size_t>& shape() const noexcept;
 
         float* data() noexcept;
@@ -17,5 +18,5 @@ class Tensor {
     private:
         std::vector<std::size_t> shape_;
         std::vector<float> data_;
-};
+    };
 }

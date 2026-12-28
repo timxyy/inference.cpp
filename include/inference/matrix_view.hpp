@@ -4,7 +4,7 @@
 
 namespace inference {
 
-class MatrixView {
+    class MatrixView {
     public:
         MatrixView(const float* data, std::size_t rows, std::size_t cols, std::size_t stride);
 
@@ -21,6 +21,6 @@ class MatrixView {
         std::size_t rows_;
         std::size_t cols_;
         std::size_t stride_;
-};
+    };
 
 }

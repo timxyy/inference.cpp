@@ -27,6 +27,38 @@ retain their parent's stride without copying. The constructor checks the last
 accessible offset for overflow. The caller must provide enough live storage
 because the pointer carries no length. Coordinate checks exclude padding.
 
+## Phase 1.4 · Matrix-vector multiplication
+
+The scalar kernel writes into a preallocated writable vector view. Input and
+weights can share storage because both are read-only. Vector slices replace
+whole Tensor arguments, so range checks replace object identity checks. Check
+every logical weight row before writing to allow disjoint use of padding.
+
+VectorView and MutableVectorView borrow contiguous floats. Tensor conversions
+validate rank once. Raw pointer callers supply the valid length and lifetime.
+Views pass by value so no elements are copied. Kernels still check lengths.
+
+## Phase 1.4 · Element-wise kernels
+
+Bias addition accepts two equal-length vectors, including the same vector twice.
+ReLU preserves shape at any rank. Each element is independent, so both kernels
+support exact in-place updates and reject shifted overlap. The Tensor ReLU
+overload validates equal shapes before passing flat storage to the view kernel.
+
+## Phase 1.5 · Forward pass
+
+Borrow layer parameters directly from the existing vectors. Apply bias after
+the dot product, then use in-place ReLU only for hidden layers. Adding bias
+last can change FP32 rounding compared with the original bias-first loop.
+
+## Phase 1.6 · Activation buffers
+
+Validate the entire layer chain before execution. Buffer A reuses the input
+vector and holds odd-indexed layer outputs. Buffer B holds even-indexed
+outputs. Size each for its maximum assigned width, pass active prefixes to
+kernels and shrink only the returned result. This avoids allocation in the
+layer loop but the returned vector can retain spare capacity.
+
 ## Phase 1 · Planned
 
 - Keep scalar kernels as a correctness reference. Reuse activation buffers
