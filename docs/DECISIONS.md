@@ -20,11 +20,15 @@ so there is no second element count to keep synchronized. Check each dimension
 before multiplying and allocate once after validation. Empty shapes and zero
 dimensions are unsupported in this first implementation.
 
+## Phase 1.2–1.3 · Implemented
+
+MatrixView borrows a read-only pointer and measures stride in floats. Submatrices
+retain their parent's stride without copying. The constructor checks the last
+accessible offset for overflow. The caller must provide enough live storage
+because the pointer carries no length. Coordinate checks exclude padding.
+
 ## Phase 1 · Planned
 
-- Separate an owning buffer from a matrix view. A view borrows storage and
-  must stay within the owner's lifetime. Explicit row stride allows padding
-  without copying. Start with CPU floats and test the layout before generalizing.
 - Keep scalar kernels as a correctness reference. Reuse activation buffers
   to avoid per-layer allocation. Measure kernel time separately from setup.
 - Defer SIMD, threading and CUDA until the [roadmap](../ROADMAP.md) calls for

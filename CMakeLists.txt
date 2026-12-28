@@ -5,6 +5,7 @@ add_library(inference STATIC
     src/model.cpp
     src/cpu.cpp
     src/tensor.cpp
+    src/matrix_view.cpp
 )
 target_include_directories(inference PUBLIC include)
 target_compile_features(inference PUBLIC cxx_std_17)
@@ -24,4 +25,8 @@ if(BUILD_TESTING)
   add_executable(tensor_tests tests/tensor_test.cpp)
   target_link_libraries(tensor_tests PRIVATE inference)
   add_test(NAME tensor COMMAND tensor_tests)
+
+  add_executable(matrix_view_tests tests/matrix_view_test.cpp)
+  target_link_libraries(matrix_view_tests PRIVATE inference)
+  add_test(NAME matrix_view COMMAND matrix_view_tests)
 endif()

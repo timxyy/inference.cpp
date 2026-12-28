@@ -5,7 +5,7 @@ on the CPU. The engine loads FP32 weights from a text file, applies ReLU to the
 hidden layers and returns raw output scores. It uses only the C++ standard library.
 
 The [included XOR model](models/xor.txt) runs offline without any downloads.
-The next milestone is [tensor storage and CPU benchmarks](docs/PROGRESS.md).
+Follow [Phase 1 progress](docs/PROGRESS.md) for tensor storage, CPU kernels and benchmarks.
 The [roadmap](ROADMAP.md) covers planned transformer and CUDA support.
 
 ## Build and run on Windows
@@ -20,7 +20,7 @@ ctest --test-dir build -C Release --output-on-failure
 .\build\Release\infer.exe .\models\xor.txt 1 0
 ```
 
-Expect two passing tests and a prediction of `1`. Change the inputs to `1 1` for `0`.
+Expect four passing tests and a prediction of `1`. Change the inputs to `1 1` for `0`.
 The model's two hidden neurons compute `max(0, a - b)` and `max(0, b - a)`.
 Their sum is the absolute difference, which gives XOR for binary inputs.
 
