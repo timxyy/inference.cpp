@@ -59,6 +59,12 @@ outputs. Size each for its maximum assigned width, pass active prefixes to
 kernels and shrink only the returned result. This avoids allocation in the
 layer loop but the returned vector can retain spare capacity.
 
+## Phase 1.7 · Timing
+
+Time the public scalar matvec call including validation with a steady clock.
+Verify each output after timing and keep raw samples for comparison. This
+baseline covers the kernel only. Measure forward-pass allocation changes separately.
+
 ## Phase 1 · Planned
 
 - Keep scalar kernels as a correctness reference. Reuse activation buffers

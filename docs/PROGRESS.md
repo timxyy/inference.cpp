@@ -1,12 +1,12 @@
 # Project progress
 
-**Step 1.6 is complete. The forward pass reuses two activation buffers.**
+**Phase 1 is complete.** The [benchmark report](../benchmarks/README.md)
+records the scalar baseline and traversal experiments.
 
-## Next task · 1.7 · Benchmark scalar matvec
+## Next task · 2.1 · Prepare a trained MNIST classifier
 
-Benchmark square matrices of widths 128, 512 and 2048 in Release. Exclude
-setup, warm up 10 times and time 100 calls per width. Record the CPU, compiler,
-thread count, median and p95 latency in benchmarks/.
+Train or obtain a 784 → 128 → 10 network with hidden ReLU and linear output.
+Record the input preprocessing so the C++ evaluator can reproduce it.
 
 ## Phase 1 checklist
 
@@ -17,13 +17,16 @@ thread count, median and p95 latency in benchmarks/.
       with a double-precision reference using the [roadmap](../ROADMAP.md) tolerance.
 - [x] 1.5 Use those kernels in the forward pass and verify XOR and negative outputs.
 - [x] 1.6 Reuse two activation buffers across layers of different widths.
-- [ ] 1.7 Record Release benchmark results in `benchmarks/` using the roadmap protocol.
-- [ ] 1.8 Compare row-wise and column-wise traversal and explain the measured difference.
-- [ ] 1.9 Compare the results with the Phase 1 correctness and benchmark criteria.
+- [x] 1.7 Record Release benchmark results in `benchmarks/` using the roadmap protocol.
+- [x] 1.8 Compare row-wise and column-wise traversal and explain the measured difference.
+- [x] 1.9 Compare the results with the Phase 1 correctness and benchmark criteria.
 
 ## Last verified state
 
 Windows x64 Release passed all five CTest tests including `kernels`.
+The Phase 1 review verified the FP64 tolerance checks and 100 saved samples
+per width (128, 512 and 2048) with CPU, compiler, thread count, median and p95.
+All 1,000 measured traversal pairs passed exact sum checks across ten layouts.
 Buffer tests checked exact outputs for 4 → 8 → 2 → 16 → 3 and extensions
 to 5 and then 7 outputs. A disconnected layer was rejected. Allocation
 placement was reviewed in source, with no runtime allocation measurements.
@@ -40,6 +43,7 @@ Matrix view tests cover packed and padded layouts, shared submatrices, invalid
 arguments, coordinate bounds and both multiply and add overflow.
 The new tensor test covers 2 × 3 shape, six zero-initialized floats, mutable
 and const access, empty shapes, zero dimensions and element-count overflow.
-No known blockers. Benchmarks are pending.
+All 300 timed matvec outputs passed the double reference check. CSV medians
+and p95 values matched the printed summary. No known blockers.
 
 See the [build and test commands](../README.md#build-and-run-on-windows).

@@ -15,6 +15,14 @@ target_compile_features(inference PUBLIC cxx_std_17)
 add_executable(infer src/main.cpp)
 target_link_libraries(infer PRIVATE inference)
 
+add_executable(matvec_bench benchmarks/matvec.cpp)
+target_link_libraries(matvec_bench PRIVATE inference)
+target_compile_definitions(matvec_bench PRIVATE
+  BUILD_INFO="${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} $<CONFIG>")
+
+add_executable(traversal_bench benchmarks/traversal.cpp)
+target_compile_features(traversal_bench PRIVATE cxx_std_17)
+
 include(CTest)
 if(BUILD_TESTING)
   add_executable(inference_tests tests/test.cpp)

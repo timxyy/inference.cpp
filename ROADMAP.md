@@ -12,7 +12,7 @@ See [project progress](docs/PROGRESS.md) for the current milestone and last veri
 
 **Checkpoint** — Both CTest targets pass. Inputs 00, 01, 10, 11 produce 0, 1, 1, 0.
 
-## 1. Establish tensor operations and a baseline
+## 1. Establish tensor operations and a baseline — complete
 
 1. Add a contiguous float buffer and a non-owning matrix view with rows, columns and stride.
 2. Extract matrix-vector multiplication, bias addition and ReLU from the CPU loop.

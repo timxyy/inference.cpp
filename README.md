@@ -6,6 +6,7 @@ hidden layers and returns raw output scores. It uses only the C++ standard libra
 
 The [included XOR model](models/xor.txt) runs offline without any downloads.
 Follow [Phase 1 progress](docs/PROGRESS.md) for tensor storage, CPU kernels and benchmarks.
+See the [scalar matvec baseline](benchmarks/README.md) for timings and rerun commands.
 The [roadmap](ROADMAP.md) covers planned transformer and CUDA support.
 
 ## Build and run on Windows
