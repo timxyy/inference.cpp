@@ -6,6 +6,12 @@
 /out/
 /CMakeUserPresets.json
 
+# Local Python training environment and downloaded datasets
+/.venv/
+/data/
+__pycache__/
+*.py[cod]
+
 # Local workspace instructions and study notes
 /AGENTS.md
 /docs/LEARNING.md

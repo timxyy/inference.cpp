@@ -1,12 +1,39 @@
 # Project progress
 
-**Phase 1 is complete.** The [benchmark report](../benchmarks/README.md)
-records the scalar baseline and traversal experiments.
+**Phase 2.3 export is complete on Windows x64.** Both native Mac checks
+from 2.1 remain open. Phase 1 [benchmark results](../benchmarks/README.md) remain available.
 
-## Next task · 2.1 · Prepare a trained MNIST classifier
+## Next task · 2.4 · Add the C++ evaluator
 
-Train or obtain a 784 → 128 → 10 network with hidden ReLU and linear output.
-Record the input preprocessing so the C++ evaluator can reproduce it.
+Follow the [two-week CPU roadmap](../ROADMAP.md#two-week-release-goal).
+Load the model once and compare each prediction and full-precision output
+against the [reference files](../training/README.md#export-for-c).
+Report label accuracy separately. Run the [macOS build](../README.md#build-and-run-on-macos)
+on native runners and record each architecture.
+
+| Target | C++ Release | Training | Optimized paths |
+| --- | --- | --- | --- |
+| Windows x64 | Five tests passed, XOR(1,0) = 1 | 9,708/10,000 correct | Planned |
+| macOS Apple Silicon | Pending | Optional | NEON planned |
+| macOS Intel | Pending | Optional | AVX2 where supported |
+
+The manual compatibility workflow is prepared. No hosted runs have been started.
+
+The ignored .venv uses Python 3.10.2, torch 2.14.1+cpu, torchvision 0.29.2+cpu
+and NumPy 2.2.6. Dependency checks passed. The synthetic input and cached MNIST
+training image 0 (label 5) each produced ten finite CPU scores before training.
+
+The [training script](../training/README.md#train-on-cpu) checked eight images
+and labels against torchvision. The 784 → 128 → 10 model reached 97.08%
+PyTorch test accuracy after five epochs. Reloading `models/local/mnist.pt`
+reproduced the count in `models/local/mnist.json` with all 100,000 logits finite.
+All 101,770 exported parameters round-tripped to identical FP32 values in Python.
+An ad hoc check ran the Windows Release CLI separately for each example.
+All 100 predictions matched PyTorch and all 1,000 printed scores met Phase 1
+tolerance. Both got 99/100 labels correct on this subset. The tiny fixture
+matched on all three predictions and six scores, with 2/3 labels correct.
+All five Release tests passed. The CLI rounds scores for display, so repeat
+the checks directly on the C++ floats in 2.4.
 
 ## Phase 1 checklist
 

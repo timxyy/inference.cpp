@@ -65,12 +65,41 @@ Time the public scalar matvec call including validation with a steady clock.
 Verify each output after timing and keep raw samples for comparison. This
 baseline covers the kernel only. Measure forward-pass allocation changes separately.
 
-## Phase 1 · Planned
+## Phase 2.1 · CPU training and inputs
 
-- Keep scalar kernels as a correctness reference. Reuse activation buffers
-  to avoid per-layer allocation. Measure kernel time separately from setup.
-- Defer SIMD, threading and CUDA until the [roadmap](../ROADMAP.md) calls for
-  them. The baseline should make later speedups reproducible.
+Keep PyTorch and torchvision in a project-local Python environment so CMake
+and the C++ runtime remain independent. Use torchvision ToTensor on grayscale
+uint8 images, then flatten each image in row-major order. The C++ evaluator
+should map raw pixel (r, c) to feature 28 * r + c with value pixel / 255.0f.
+Already normalized exported inputs must skip the scaling step.
+
+## Phase 2.2 · Training
+
+Convert each MNIST split to FP32 once and reuse it across epochs to avoid
+repeated per-image conversions. This costs about 209 MiB for the two feature
+arrays. Check the first eight examples against ToTensor. Feed linear logits
+directly to cross-entropy, which handles log-softmax internally. Save the
+state dictionary separately so export can run without retraining.
+
+## Phase 2.3 · Export
+
+Write the two dense layers in mlp1 order with nine significant digits to
+preserve FP32 values. Keep reference rows in a separate ref1 file so the
+runtime model stays independent of test data. Include labels and raw scores
+to measure accuracy and numerical agreement independently.
+
+## Two-week CPU release · Planned
+
+- Ship a portable C++17 classifier first. Export once and use the same data
+  on Mac and Windows. Keep Python training and accelerator SDKs optional.
+- Preserve scalar kernels as a numerical reference. Select SIMD by CPU
+  features and keep thread scheduling independent of that choice. This lets
+  a laptop run safely even when a specialized kernel is unavailable.
+- Keep weights immutable. A per-execution context owns reusable scratch
+  buffers and worker resources. Avoid shared mutable global state.
+- Check correctness on native runners. Compare performance on the same
+  laptop and report single-image latency separately from batch throughput.
+  Transformer and accelerator work follows the release.
 
 Record new decisions here with the reason, trade-off and any earlier choice
 they replace. Move planned items into the implemented section once verified.

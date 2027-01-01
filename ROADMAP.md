@@ -1,7 +1,7 @@
 # Inference engine roadmap
 
 Work through the phases in order. Keep the scalar CPU path available for comparison.
-Run the [Release tests](README.md#build-and-run-on-windows) at every checkpoint.
+Run [Release tests](README.md#build-and-run-on-macos) on each target at every checkpoint.
 See [project progress](docs/PROGRESS.md) for the current milestone and last verified results.
 
 ## 0. Run a local network on CPU — complete
@@ -25,61 +25,112 @@ See [project progress](docs/PROGRESS.md) for the current milestone and last veri
 reference on bounded test inputs. Require absolute error at most 1e-4 plus 1e-4 times
 the reference magnitude. Save baseline results in `benchmarks/`.
 
-## 2. Run a trained classifier
+## Two-week release goal
 
-1. Train or obtain a 784 → 128 → 10 ReLU network for MNIST. Keep weights in `models/local/`.
-2. Export weights and biases to `mlp1` with nine significant digits. Save 100 normalized
-   test images and reference logits from the training framework.
-3. Add a batch evaluation command that loads the model once and reports top-1 accuracy.
+Run a trained MNIST classifier in portable C++17 on a Mac laptop and Windows.
+Show the accuracy and latency of one image and the throughput of a batch.
+Compare scalar, SIMD and threaded paths on the same hardware. Python is for
+training and reference checks only. No GPU is required.
 
-**Checkpoint** — Match all 100 reference predictions, check logits with the phase 1
-tolerance, and report accuracy against the actual labels separately.
+| Days | Deliverable | Evidence |
+| --- | --- | --- |
+| 1–3 | Trained CPU classifier and portable demo | 100 reference predictions and logits |
+| 4–5 | Batched inference | Batch outputs match individual calls |
+| 6–8 | Cache and SIMD experiments | One validated native SIMD kernel on the development laptop |
+| 9–10 | CPU threading | Scaling curve and a serial path for small inputs |
+| 11–12 | Performance report | Raw timings and reproducible comparisons |
+| 13–14 | Cross-platform release and contingency | Clean builds, tests and a working demo |
 
-## 3. Optimize CPU execution
+Start the Mac build check on day 1. If time runs short, defer the second
+SIMD architecture and extra workloads. Protect the trained demo, numerical
+tests, laptop measurements and reproducible setup.
 
-1. Profile the phase 1 benchmarks. Add batched matrix multiplication and measure batches 1 and 16.
-2. Optimize the hottest loop using cache blocking and SIMD. Keep a portable scalar fallback.
-3. Split independent output rows across worker threads. Measure 1, 2, 4 and up to
-   the available physical core count. Use the serial path for small workloads.
+## 2. Train and run MNIST on CPU · days 1–3
 
-**Checkpoint** — Pass parity tests on every path. Demonstrate at least 1.5× median
-speedup on one large workload on the same machine. Record regressions before enabling defaults.
+1. Run the [Mac](README.md#build-and-run-on-macos) and [Windows](README.md#build-and-run-on-windows)
+   Release checks. Track ARM64 and x86-64 results separately. The optional
+   [manual workflow](.github/workflows/cpu-compatibility.yml) exercises all three builds.
+2. Inspect a labeled batch. Flatten each 28 × 28 image in row-major order
+   and divide raw pixel values by 255 once. Train 784 → 128 → 10 with hidden
+   ReLU and linear logits. Save seed, preprocessing, versions and test accuracy.
+3. Export FP32 parameters to the existing `mlp1` format with nine significant
+   digits. Save 100 normalized test inputs, labels and PyTorch logits under
+   `models/local/`. Provide a regeneration command and a small offline fixture.
+4. Add a C++ evaluator that loads the model once, predicts one image at a time
+   and prints the predicted digit and summary accuracy.
 
-## 4. Generate text locally on CPU
+**Checkpoint** — Match all 100 reference predictions and compare each logit
+using the Phase 1 tolerance. Report ground-truth accuracy separately. Run the
+same exported model on both platforms without Python installed in the runtime.
 
-1. Target one small GPT-2 architecture checkpoint. Convert its weights into a separate
-   binary format with version, tensor names, shapes, types and checked byte ranges.
-   Export the matching tokenizer and reference token sequences.
-2. Implement embeddings, layer normalization, causal attention, GELU, residuals and
-   the output projection. Compare one block with reference outputs before stacking blocks.
-3. Implement greedy decoding, then cache attention keys and values. Measure prompt
-   processing and generation separately.
+## 3. Batch dense layers · days 4–5
 
-**Checkpoint** — Match reference tokenization and the first 16 greedy tokens for three
-fixed prompts. Verify cached and uncached results agree. Record tokens/s and peak RAM.
+1. Keep the single-image API. Add a batch path for inputs [B, K] and existing
+   weights [M, K]. Compute Y = X Wᵀ + bias with output shape [B, M].
+2. Reuse two activation buffers sized for the batch. Validate dimensions and
+   overflow before allocating. Keep model parameters read-only.
+3. Compare batch sizes 1, 8 and 32 with independent scalar calls. Include
+   odd widths, padded rows and a final partial batch.
 
-## 5. Add an optional CUDA backend
+**Checkpoint** — All batch logits meet tolerance and digit predictions match.
+Record one-image latency and batch throughput before optimizing.
 
-1. Introduce a session that owns backend resources and exposes model preparation and
-   execution. Keep model parsing independent of device memory.
-2. Gate CUDA builds behind `INFERENCE_ENABLE_CUDA`, off by default. Wrap CUDA Runtime API
-   allocations, streams and events in C++ resource owners. Check every API result.
-3. Upload weights once. Start with cuBLAS for dense operations, then port the remaining
-   operators. Keep activations and the attention cache on the GPU between steps.
+## 4. Improve locality and add SIMD · days 6–8
 
-**Checkpoint** — Build and test with CUDA disabled. On a CUDA machine, compare FP32
-logits and generated tokens with CPU fixtures. Report transfer time, GPU execution
-time, end-to-end latency and peak device memory separately.
+1. Profile matrix-vector and batched kernels. Try one change at a time, starting
+   with loop order or cache blocking. Measure any weight packing cost separately.
+2. Keep portable scalar C++ available everywhere. Implement the laptop's native
+   kernel first, using NEON on Apple Silicon or AVX2 on compatible Intel/AMD CPUs.
+   Keep specialized code and compiler flags in separate source files. Avoid
+   global native CPU flags. Check AVX2 and FMA separately if both are used.
+3. Select a supported kernel once when preparing the model. Allow forcing the
+   scalar path for tests. Test widths below, at and above a vector width, plus
+   unaligned views and scalar tails.
 
-## 6. Scale with HPC techniques
+**Checkpoint** — Forced scalar and each available SIMD path match reference
+results. Unsupported hardware runs scalar safely. Record the selected path.
+Only advertise SIMD support for architectures tested on matching hardware.
 
-1. Profile memory bandwidth, kernel launches and utilization with Nsight Systems and
-   Nsight Compute. Select one measured bottleneck per experiment.
-2. Benchmark fused kernels, FP16 or BF16 with FP32 accumulation, and batching separately.
-   Compare throughput, p95 latency, memory and prediction quality to phase 5.
-3. If one GPU limits capacity or throughput, partition large layers across two GPUs
-   with NCCL collectives. Measure communication time and scaling at a fixed workload.
+## 5. Scale across CPU cores · days 9–10
 
-**Checkpoint** — Publish reproducible before/after measurements. Target 20% higher
-throughput with at most 1% relative perplexity increase on a fixed validation set.
-Keep slower or lower-quality paths opt-in. Report multi-GPU results only when tested.
+1. Introduce a reusable execution context for scratch buffers, selected kernels
+   and workers. Keep the model independent of thread count. Link CMake
+   `Threads::Threads` and use portable C++17 threading.
+2. Split independent output rows or batch tiles between workers. Keep each
+   dot product local to one worker and synchronize before consuming the result.
+3. Compare 1, 2, 4 and additional available worker counts with fixed inputs.
+   Include uneven divisions, fewer rows than workers and repeated requests.
+
+**Checkpoint** — Results match serial execution. Report speedup T₁/Tₚ and
+efficiency (T₁/Tₚ)/p for the same kernel. Use measurements to choose a serial
+cutoff and worker limit. Avoid nested pools and per-layer thread creation.
+
+## 6. Benchmark and ship · days 11–14
+
+1. Measure MNIST end to end and the Phase 1 kernel sizes. Add a larger synthetic
+   dense workload to expose scaling. Label synthetic results separately.
+2. Use the Phase 1 timing protocol for each configuration. Save raw samples,
+   median, p95, images/s, batch size, thread count, backend, compiler, CPU,
+   OS and laptop power mode. Repeat runs to check variability. Keep model
+   loading outside steady-state timing and report startup separately.
+3. Compare scalar, SIMD, threaded scalar and threaded SIMD on the same machine.
+   Target 1.5× median speedup on a large workload. Publish regressions and the
+   point where extra workers stop helping. Use hosted runners for correctness
+   and the laptop for performance claims.
+4. Reproduce from a fresh checkout. Document build, model export, a single
+   prediction, evaluation and benchmark commands. Include the architecture
+   diagram and results table in the README.
+
+**Release checkpoint** — A reviewer can run the offline example, reproduce
+the trained demo and inspect correctness and scaling evidence. Record passing
+Mac and Windows runs by architecture. Keep unverified platforms marked pending.
+Report only achieved speedups. If the target is missed, document the bottleneck.
+
+## After the release
+
+| Phase | Work | Checkpoint |
+| --- | --- | --- |
+| 7 · Larger models | Add the second SIMD architecture, profile memory bandwidth and compare against a platform BLAS. Prototype INT8 only after profiling. | Compare latency, throughput, memory and accuracy with FP32. |
+| 8 · Custom transformer | Reuse the kernels for the local TinyStories 15M Llama checkpoint. Export FP32 weights, implement RMSNorm, RoPE, causal attention, SwiGLU and greedy decoding, then add a KV cache. | Match the first 16 greedy tokens on three fixed prompts against PyTorch. Compare cached and uncached generation. |
+| 9 · Optional acceleration | Keep backend resources separate from model parsing. Consider Metal on a Mac or CUDA on NVIDIA hardware when available. Build each backend only when requested. | CPU-only builds stay green. Check logits, transfer time, latency and peak memory on each supported device. |
+| 10 · HPC | Profile the limiting resource before attempting fusion, reduced precision or multi-device partitioning. | Report reproducible scaling, numerical error and quality trade-offs. |

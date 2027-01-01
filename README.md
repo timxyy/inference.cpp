@@ -5,9 +5,29 @@ on the CPU. The engine loads FP32 weights from a text file, applies ReLU to the
 hidden layers and returns raw output scores. It uses only the C++ standard library.
 
 The [included XOR model](models/xor.txt) runs offline without any downloads.
-Follow [Phase 1 progress](docs/PROGRESS.md) for tensor storage, CPU kernels and benchmarks.
+The [two-week roadmap](ROADMAP.md#two-week-release-goal) targets a trained MNIST demo,
+batched inference, CPU SIMD and multithreading on Mac and Windows.
+See [progress](docs/PROGRESS.md) for what is implemented and verified.
 See the [scalar matvec baseline](benchmarks/README.md) for timings and rerun commands.
-The [roadmap](ROADMAP.md) covers planned transformer and CUDA support.
+The optional [MNIST training environment](training/README.md) is currently verified on Windows.
+
+## Build and run on macOS
+
+Use a native terminal with Apple's command line tools and CMake 3.21+.
+Run from the project root. The C++ build needs neither Python nor a GPU.
+
+```sh
+uname -m
+cmake -S . -B build-mac -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build build-mac --parallel 2
+ctest --test-dir build-mac --output-on-failure --no-tests=error
+./build-mac/infer models/xor.txt 1 0
+```
+
+Expect the XOR prediction `1`. Native macOS verification is pending.
+The [CPU compatibility workflow](.github/workflows/cpu-compatibility.yml) can be
+run manually from GitHub Actions on Apple Silicon, Intel Mac and Windows.
+It runs the C++ tests without downloading model weights or training packages.
 
 ## Build and run on Windows
 
